@@ -10,7 +10,8 @@ import { useI18n } from "@/i18n/client";
 import { isLocale, localePath, switchLocalePath, type Locale } from "@/i18n/config";
 
 const NAV = [
-  { path: "/", key: "map" },
+  { path: "/", key: "home" },
+  { path: "/community", key: "map" },
   { path: "/dashboard", key: "dashboard" },
   { path: "/kids", key: "kids" },
   { path: "/about", key: "notes" },

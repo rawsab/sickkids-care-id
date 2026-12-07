@@ -59,7 +59,7 @@ export function CommunityExplorer({
   initialFsa: string | null;
   initialVirus: CommunityVirus;
 }) {
-  const { dict } = useI18n();
+  const { locale, dict } = useI18n();
   const h = dict.home;
   const [virus, setVirus] = useState<CommunityVirus>(initialVirus);
   const [selected, setSelected] = useState<string | null>(initialFsa);
@@ -226,12 +226,12 @@ export function CommunityExplorer({
       )}
 
       {view === "map" && (
-        <a
-          href="#how-heading"
+        <Link
+          href={localePath(locale, "/#how")}
           className="absolute bottom-4 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1.5 rounded-full bg-surface/95 px-4 py-2 text-sm font-semibold text-brand-blueberry shadow-raised ring-1 ring-border hover:bg-surface xl:flex"
         >
-          {h.howItWorksLink} <Icon name="arrowDown" className="size-4" />
-        </a>
+          {h.howItWorksLink} <Icon name="arrowRight" className="size-4" />
+        </Link>
       )}
 
       {/* Floating panel (desktop) / bottom sheet (mobile). */}

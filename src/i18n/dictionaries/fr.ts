@@ -21,6 +21,7 @@ export const fr: Dictionary = {
     tagline: "Tableau de bord de surveillance\ndes virus respiratoires",
     navLabel: "Principale",
     nav: {
+      home: "Accueil",
       map: "Carte communautaire",
       kids: "Pour les jeunes",
       dashboard: "Tableau de bord de santé publique",
@@ -42,8 +43,8 @@ export const fr: Dictionary = {
 
   notFound: {
     title: "Page introuvable",
-    body: "Cette page n’existe pas ou a été déplacée. Vérifiez l’adresse ou retournez à la carte communautaire.",
-    home: "Aller à la carte communautaire",
+    body: "Cette page n’existe pas ou a été déplacée. Vérifiez l’adresse ou retournez à la page d’accueil.",
+    home: "Aller à la page d’accueil",
   },
   error: {
     title: "Un problème est survenu",
@@ -167,6 +168,48 @@ export const fr: Dictionary = {
         "<b>Lavez-vous souvent les mains</b> et couvrez votre bouche quand vous toussez ou éternuez.",
         "<b>Tenez vos vaccins à jour,</b> y compris contre la grippe et la COVID-19.",
       ],
+    },
+  },
+
+  landing: {
+    metaTitle: "Accueil",
+    logoAlt: "SickKids",
+    eyebrow: "CARE-ID",
+    title: "Activité des virus respiratoires dans la région du grand Toronto",
+    lead: "Résultats hebdomadaires des tests scolaires pour la COVID-19, la grippe et le VRS, par secteur.",
+    latest: "Données les plus récentes : {week}",
+    toolsTitle: "Choisissez un outil",
+    toolsLead: "Chaque outil utilise les mêmes résultats hebdomadaires de tests scolaires.",
+    tools: {
+      map: {
+        audience: "Familles",
+        title: "Carte communautaire",
+        body: "Voyez dans quelle mesure chaque virus circule près de chez vous. Cherchez par code postal ou utilisez votre position.",
+        cta: "Ouvrir la carte",
+      },
+      kids: {
+        audience: "Enfants et familles",
+        title: "Pour les enfants",
+        body: "Trouvez votre école et voyez, avec des mots et des couleurs simples, ce que les tests ont révélé dans votre secteur.",
+        cta: "Trouver mon école",
+      },
+      dashboard: {
+        audience: "Santé publique et chercheurs",
+        title: "Tableau de bord de santé publique",
+        body: "Explorez les tendances hebdomadaires par virus, âge et sexe, comparez les secteurs et exportez les données.",
+        cta: "Ouvrir le tableau de bord",
+      },
+    },
+    calc: {
+      eyebrow: "Comment c’est calculé",
+      title: "Des résultats de tests aux niveaux d’activité",
+      items: [
+        { title: "Ce qui est compté", body: "Chaque test scolaire dont le résultat est clair, positif ou non détecté. Les résultats incertains sont exclus." },
+        { title: "Pourcentage de positivité", body: "Les tests positifs divisés par tous les tests au résultat clair, regroupés sur les 3 dernières semaines." },
+        { title: "Niveaux d’activité", body: "Faible, Modérée ou Élevée, établis à partir du pourcentage de positivité selon les niveaux de Santé publique Ontario." },
+        { title: "Confidentialité", body: "Les secteurs comptant moins de {minTests} tests en 3 semaines sont indiqués « Données insuffisantes »." },
+      ],
+      link: "Lire la méthodologie complète",
     },
   },
 
