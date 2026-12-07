@@ -12,6 +12,7 @@ export const en = {
     tagline: "Respiratory Virus\nSurveillance Dashboard",
     navLabel: "Main",
     nav: {
+      home: "Home",
       map: "Community Map",
       kids: "For Kids",
       dashboard: "Public Health Dashboard",
@@ -34,8 +35,8 @@ export const en = {
 
   notFound: {
     title: "Page not found",
-    body: "This page doesn't exist or has moved. Check the address, or go back to the community map.",
-    home: "Go to the community map",
+    body: "This page doesn't exist or has moved. Check the address, or go back to the home page.",
+    home: "Go to the home page",
   },
   error: {
     title: "Something went wrong",
@@ -159,6 +160,48 @@ export const en = {
         "<b>Wash hands often</b> and cover coughs and sneezes.",
         "<b>Stay up to date with vaccines,</b> including flu and COVID-19.",
       ],
+    },
+  },
+
+  landing: {
+    metaTitle: "Home",
+    logoAlt: "SickKids",
+    eyebrow: "CARE-ID",
+    title: "Respiratory virus activity across the GTA",
+    lead: "Weekly results from school testing for COVID-19, influenza and RSV, shown by area.",
+    latest: "Latest data: {week}",
+    toolsTitle: "Choose a tool",
+    toolsLead: "Each tool uses the same weekly school testing results.",
+    tools: {
+      map: {
+        audience: "Families",
+        title: "Community Map",
+        body: "See how much each virus is circulating near you. Search by postal code or use your location.",
+        cta: "Open the map",
+      },
+      kids: {
+        audience: "Kids and families",
+        title: "For Kids",
+        body: "Find your school and see in simple words and colours what the tests found in your area.",
+        cta: "Find your school",
+      },
+      dashboard: {
+        audience: "Public health and researchers",
+        title: "Public Health Dashboard",
+        body: "Explore weekly trends by virus, age and sex, compare areas and export the data.",
+        cta: "Open the dashboard",
+      },
+    },
+    calc: {
+      eyebrow: "How it's calculated",
+      title: "From test results to activity levels",
+      items: [
+        { title: "What is counted", body: "Every school test with a clear result, positive or not detected. Unclear results are left out." },
+        { title: "Percent positivity", body: "Positive tests divided by all tests with a clear result, pooled over the last 3 weeks." },
+        { title: "Activity levels", body: "Low, Moderate or High, set from percent positivity using Public Health Ontario's levels." },
+        { title: "Privacy", body: "Areas with fewer than {minTests} tests in 3 weeks are shown as “Not enough data”." },
+      ],
+      link: "Read the full methods",
     },
   },
 
