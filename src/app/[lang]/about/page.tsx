@@ -6,7 +6,7 @@ import { getI18n } from "@/i18n/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { DEFAULT_AGE_BANDS } from "@/lib/ingest/deidentify";
 import { COLUMNS } from "@/lib/ingest/validate";
-import { DEFAULT_ACTIVITY_THRESHOLDS } from "@/lib/metrics";
+import { ACTIVITY_THRESHOLDS } from "@/lib/metrics";
 import { PRIVACY_RULES } from "@/lib/privacy";
 import { ONTARIO_REGIONS } from "@/lib/regions";
 import { SCHOOL_SOURCE } from "@/lib/schools";
@@ -40,7 +40,13 @@ export default async function About() {
   // The upload file format is only for signed-in uploaders.
   const sections = SECTION_IDS.filter((id) => id !== "format" || user);
   const n = dict.notes;
-  const th = DEFAULT_ACTIVITY_THRESHOLDS;
+  const levelGroups = [ACTIVITY_THRESHOLDS.COVID19, ACTIVITY_THRESHOLDS.RSV];
+  const levelRows = [
+    ["low", n.activityLow],
+    ["moderate", n.activityModerate],
+    ["high", n.activityHigh],
+    ["veryHigh", n.activityVeryHigh],
+  ] as const;
   const strong = { b: (chunk: React.ReactNode) => <strong className="text-text">{chunk}</strong> };
   const formatRows: [string, string][] = [
     [COLUMNS.sex, n.formatRows.sex],
@@ -108,12 +114,31 @@ export default async function About() {
 
           <Section id="activity" title={n.sections.activity}>
             <p>{n.activityIntro}</p>
-            <ul className="space-y-2">
-              <li className="flex flex-wrap items-center gap-x-3"><ActivityBadge level="low" /> {t(n.activityLow, { ...th })}</li>
-              <li className="flex flex-wrap items-center gap-x-3"><ActivityBadge level="moderate" /> {t(n.activityModerate, { ...th })}</li>
-              <li className="flex flex-wrap items-center gap-x-3"><ActivityBadge level="high" /> {t(n.activityHigh, { ...th })}</li>
-              <li className="flex flex-wrap items-center gap-x-3"><ActivityBadge level="insufficient" /> {t(n.activityInsufficient, { ...th })}</li>
-            </ul>
+            <div className="overflow-x-auto rounded-xl ring-1 ring-border">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">{n.activityTableCaption}</caption>
+                <thead className="bg-surface-muted text-text">
+                  <tr>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">{n.activityLevelColumn}</th>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">{n.activityGroups.main}</th>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">{n.activityGroups.rsv}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border bg-surface">
+                  {levelRows.map(([level, rule]) => (
+                    <tr key={level}>
+                      <th scope="row" className="px-4 py-2.5 font-normal"><ActivityBadge level={level} size="sm" /></th>
+                      {levelGroups.map((th, i) => (
+                        <td key={i} className="px-4 py-2.5 tabular-nums">{t(rule, { ...th })}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="flex flex-wrap items-center gap-x-3">
+              <ActivityBadge level="insufficient" /> {t(n.activityInsufficient, { minTests: ACTIVITY_THRESHOLDS.COVID19.minTests })}
+            </p>
             <p>{n.activityNote}</p>
           </Section>
 

@@ -10,7 +10,7 @@ export function ActivityDots({ level, size = "md" }: { level: ActivityLevel; siz
   const dim = size === "sm" ? "size-2.5" : "size-3";
   return (
     <span aria-hidden className="flex gap-1">
-      {[1, 2, 3].map((n) =>
+      {[1, 2, 3, 4].map((n) =>
         level === "insufficient" ? (
           <span key={n} className={`${dim} hatch rounded-full`} />
         ) : (

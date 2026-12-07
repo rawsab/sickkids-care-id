@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { epiWeek, parseIsoDate, toIsoDate, weekStart } from "./epiweek";
-import { activityLevel, positivity, rollingCounts } from "./metrics";
+import { ACTIVITY_THRESHOLDS, activityLevel, positivity, rollingCounts } from "./metrics";
 import { publishCells } from "./privacy";
 import { normaliseFsa } from "./regions";
 import { combineInfluenza } from "./viruses";
@@ -39,10 +39,20 @@ describe("metrics", () => {
   });
 
   it("assigns activity levels and withholds them below the test threshold", () => {
-    expect(activityLevel(counts(0, 20))).toBe("low");
-    expect(activityLevel(counts(2, 18))).toBe("moderate");
-    expect(activityLevel(counts(5, 15))).toBe("high");
-    expect(activityLevel(counts(5, 4))).toBe("insufficient");
+    const flu = ACTIVITY_THRESHOLDS.INF_ANY;
+    expect(activityLevel(counts(1, 19), flu)).toBe("low");
+    expect(activityLevel(counts(2, 18), flu)).toBe("moderate");
+    expect(activityLevel(counts(4, 16), flu)).toBe("high");
+    expect(activityLevel(counts(5, 15), flu)).toBe("veryHigh");
+    expect(activityLevel(counts(5, 4), flu)).toBe("insufficient");
+  });
+
+  it("uses lower levels for RSV", () => {
+    const rsv = ACTIVITY_THRESHOLDS.RSV;
+    expect(activityLevel(counts(0, 20), rsv)).toBe("low");
+    expect(activityLevel(counts(1, 19), rsv)).toBe("moderate");
+    expect(activityLevel(counts(2, 18), rsv)).toBe("high");
+    expect(activityLevel(counts(3, 17), rsv)).toBe("veryHigh");
   });
 
   it("combines influenza A and B", () => {

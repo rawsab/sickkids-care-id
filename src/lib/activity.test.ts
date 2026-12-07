@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildActivity, type ActivityRow } from "./activity";
-import { publishedLevel, publishedTrend } from "./metrics";
+import { ACTIVITY_THRESHOLDS, publishedLevel, publishedTrend } from "./metrics";
 import { publishCells } from "./privacy";
 
 const weeks = ["2026-09-06", "2026-09-13", "2026-09-20", "2026-09-27", "2026-10-04", "2026-10-11"];
@@ -24,7 +24,7 @@ describe("buildActivity", () => {
   });
 
   it("publishes levels and trends for areas with enough tests", () => {
-    expect(result.byFsa.M5G.RSV).toMatchObject({ level: "high", trend: "rising" });
+    expect(result.byFsa.M5G.RSV).toMatchObject({ level: "veryHigh", trend: "rising" });
     expect(result.byFsa.M5G.RSV!.spark.at(-1)).toBe(20);
   });
 
@@ -52,9 +52,10 @@ describe("published level and trend", () => {
   );
 
   it("reads levels from published cells and treats suppressed cells as insufficient", () => {
-    expect(publishedLevel(cells[0])).toBe("moderate");
-    expect(publishedLevel(cells[1])).toBe("insufficient");
-    expect(publishedLevel(cells[2])).toBe("high");
+    const rsv = ACTIVITY_THRESHOLDS.RSV;
+    expect(publishedLevel(cells[0], rsv)).toBe("moderate");
+    expect(publishedLevel(cells[1], rsv)).toBe("insufficient");
+    expect(publishedLevel(cells[2], rsv)).toBe("veryHigh");
   });
 
   it("needs both ends of the comparison to be published", () => {

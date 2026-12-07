@@ -14,7 +14,7 @@ import { rich, t } from "@/i18n/format";
 import { ACTIVITY } from "@/lib/display";
 import { parseIsoDate } from "@/lib/epiweek";
 import { FSA_GEOJSON_URL, type FsaCollection } from "@/lib/geo";
-import { DEFAULT_ACTIVITY_THRESHOLDS, type ActivityLevel, type Trend } from "@/lib/metrics";
+import { ACTIVITY_THRESHOLDS, type ActivityLevel, type Trend } from "@/lib/metrics";
 import { PRIVACY_RULES } from "@/lib/privacy";
 import { defaultRegionForFsa } from "@/lib/regions";
 import { SCHOOL_SOURCE, townsByFsa } from "@/lib/schools";
@@ -145,7 +145,20 @@ export function KidsView({
         : t(k.area.postalArea, { fsa: choice.fsa });
   const hasLevels = !!area && COMMUNITY_VIRUSES.some((v) => area[v] && area[v].level !== "insufficient");
   const virusSegments = COMMUNITY_VIRUSES.map((v) => ({ value: v, label: dict.common.viruses[v].short, color: VIRUS_BY_KEY[v].color }));
-  const th = DEFAULT_ACTIVITY_THRESHOLDS;
+  // Whole numbers for kids: "10 to 16 out of every 100" for a band of 10% to under 17%.
+  const levelValues = (({ COVID19: m, RSV: r }) => ({
+    minTests: m.minTests,
+    moderate: m.moderate,
+    high: m.high,
+    veryHigh: m.veryHigh,
+    highBelow: m.high - 1,
+    veryHighBelow: m.veryHigh - 1,
+    rsvModerate: r.moderate,
+    rsvHigh: r.high,
+    rsvVeryHigh: r.veryHigh,
+    rsvHighBelow: r.high - 1,
+    rsvVeryHighBelow: r.veryHigh - 1,
+  }))(ACTIVITY_THRESHOLDS);
 
   const fillColors = useMemo(() => {
     const out: Record<string, string> = {};
@@ -267,10 +280,10 @@ export function KidsView({
                 </Disclosure>
                 <Disclosure title={k.summary.levelsTitle}>
                   <ul className="space-y-2">
-                    {(["low", "moderate", "high", "insufficient"] as const).map((level) => (
+                    {(["low", "moderate", "high", "veryHigh", "insufficient"] as const).map((level) => (
                       <li key={level} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <ActivityBadge level={level} size="sm" />
-                        <span>— {t(k.summary.levelRules[level], { moderate: th.moderate, high: th.high, minTests: th.minTests })}</span>
+                        <span>— {t(k.summary.levelRules[level], levelValues)}</span>
                       </li>
                     ))}
                   </ul>
