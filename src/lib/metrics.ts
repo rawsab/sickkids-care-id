@@ -1,4 +1,5 @@
 import type { PublishedCell } from "./privacy";
+import type { VirusKey } from "./viruses";
 
 export interface Counts {
   nDetected: number;
@@ -47,7 +48,7 @@ export function trendDirection(current: number, previous: number, minChange = 2)
   return "steady";
 }
 
-export type ActivityLevel = "low" | "moderate" | "high" | "insufficient";
+export type ActivityLevel = "low" | "moderate" | "high" | "veryHigh" | "insufficient";
 
 export interface ActivityThresholds {
   /** Minimum tests before a level is shown. */
@@ -56,21 +57,35 @@ export interface ActivityThresholds {
   moderate: number;
   /** Positivity (%) at or above which activity is high. */
   high: number;
+  /** Positivity (%) at or above which activity is very high. */
+  veryHigh: number;
 }
 
-// Placeholder bands — to be set with SickKids / public health partners.
-export const DEFAULT_ACTIVITY_THRESHOLDS: ActivityThresholds = { minTests: 10, moderate: 5, high: 15 };
+// Public Health Ontario's provincial percent positivity levels (Ontario
+// Respiratory Virus Tool technical notes, November 2026; reviewed June 2026).
+// Influenza A and B use the combined influenza levels.
+const PHO_LEVELS = { minTests: 10, moderate: 10, high: 17, veryHigh: 25 };
+const PHO_RSV_LEVELS = { minTests: 10, moderate: 5, high: 10, veryHigh: 15 };
 
-export function activityLevel(c: Counts, t: ActivityThresholds = DEFAULT_ACTIVITY_THRESHOLDS): ActivityLevel {
+export const ACTIVITY_THRESHOLDS: Record<VirusKey, ActivityThresholds> = {
+  COVID19: PHO_LEVELS,
+  INF_ANY: PHO_LEVELS,
+  INF_A: PHO_LEVELS,
+  INF_B: PHO_LEVELS,
+  RSV: PHO_RSV_LEVELS,
+};
+
+export function activityLevel(c: Counts, t: ActivityThresholds): ActivityLevel {
   const p = positivity(c);
   if (p === null || testedCount(c) < t.minTests) return "insufficient";
+  if (p >= t.veryHigh) return "veryHigh";
   if (p >= t.high) return "high";
   if (p >= t.moderate) return "moderate";
   return "low";
 }
 
 /** Activity level of an already-suppressed cell. */
-export function publishedLevel(cell: PublishedCell<unknown> | undefined, t = DEFAULT_ACTIVITY_THRESHOLDS): ActivityLevel {
+export function publishedLevel(cell: PublishedCell<unknown> | undefined, t: ActivityThresholds): ActivityLevel {
   if (!cell || cell.suppressed) return "insufficient";
   return activityLevel({ nDetected: cell.nDetected, nNotDetected: cell.tested - cell.nDetected, nIndeterminate: 0 }, t);
 }

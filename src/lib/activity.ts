@@ -3,7 +3,7 @@
 // only levels, trends and positivity of published cells are included — never
 // counts.
 
-import { publishedLevel, publishedTrend, rollingCounts, sumCounts, type ActivityLevel, type Counts, type Trend } from "./metrics";
+import { ACTIVITY_THRESHOLDS, publishedLevel, publishedTrend, rollingCounts, sumCounts, type ActivityLevel, type Counts, type Trend } from "./metrics";
 import { publishCells } from "./privacy";
 import type { VirusKey } from "./viruses";
 
@@ -33,11 +33,11 @@ export interface ActivitySummary {
 
 const ZERO: Counts = { nDetected: 0, nNotDetected: 0, nIndeterminate: 0 };
 
-function summarise(countsByWeek: Counts[]): VirusActivity {
+function summarise(countsByWeek: Counts[], virus: VirusKey): VirusActivity {
   const rolled = rollingCounts(countsByWeek, ACTIVITY_WINDOW).slice(ACTIVITY_WINDOW - 1);
   const cells = publishCells(rolled.map((counts, i) => ({ key: i, counts })), "public");
   return {
-    level: publishedLevel(cells.at(-1)),
+    level: publishedLevel(cells.at(-1), ACTIVITY_THRESHOLDS[virus]),
     trend: publishedTrend(cells, ACTIVITY_WINDOW),
     spark: cells.map((c) => (c.suppressed ? null : Math.round(c.positivity * 10) / 10)),
   };
@@ -64,7 +64,7 @@ export function buildActivity(rows: readonly ActivityRow[], weeks: readonly stri
   }
 
   const toArea = (m: Map<VirusKey, Counts[]>): AreaActivity =>
-    Object.fromEntries(viruses.map((v) => [v, summarise(m.get(v)!)]));
+    Object.fromEntries(viruses.map((v) => [v, summarise(m.get(v)!, v)]));
 
   return {
     weeks: weeks.slice(ACTIVITY_WINDOW - 1),
